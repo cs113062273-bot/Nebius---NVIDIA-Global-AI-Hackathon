@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-01",
+  "at": "2026-12-01T21:09:51.818Z",
+  "run": "0dfbfaef-73ce-431c-a5f5-86133e0713a4",
+  "kind": "real",
+  "case": "accessible-menu-escape-level",
+  "title": "Escape in a nested menubar submenu must close only that submenu and return focus to its parent item",
+  "library": "accessible-menu",
+  "verdict": "INCONCLUSIVE",
+  "passedOn": null,
+  "models": [
+    "nemotron-3-super-120b-a12b",
+    "Nemotron-3-Ultra-550b-a55b",
+    null
+  ],
+  "failures": [
+    "Invalid proposal schema: edits: Invalid input: expected array, received undefined",
+    "Edit 1 (src/_baseMenu.js): before does not occur in the file. 146 of its lines are not in the source. not in file: \"const keys = [\" | not in file: \"\\\"Space\\\",\" | not in file: \"\\\"Enter\\\",\". Best alignment: before lines 16-21 match file lines",
+    "Sponsor-credit USD ceiling reached before request"
+  ],
+  "costUsd": 0.0922,
+  "seconds": 97,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/46745377177"
+}
