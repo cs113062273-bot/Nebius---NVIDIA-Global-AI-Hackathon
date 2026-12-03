@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03",
+  "at": "2026-12-03T02:21:51.890Z",
+  "run": "a0642284-4f85-495b-b7c7-1b0d9d97faf1",
+  "kind": "real",
+  "case": "autocompletejs-activedescendant-id",
+  "title": "The combobox's aria-activedescendant must reference the highlighted suggestion element",
+  "library": "autoComplete.js",
+  "verdict": "VERIFIED_PASS",
+  "passedOn": 1,
+  "models": [
+    "nemotron-3-super-120b-a12b"
+  ],
+  "failures": [
+    null
+  ],
+  "costUsd": 0.008,
+  "seconds": 26,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/47018957297"
+}
