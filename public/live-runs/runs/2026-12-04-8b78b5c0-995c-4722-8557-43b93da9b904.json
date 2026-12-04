@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-04",
+  "at": "2026-12-04T04:22:33.562Z",
+  "run": "8b78b5c0-995c-4722-8557-43b93da9b904",
+  "kind": "real",
+  "case": "autocompletejs-stale-keyboard-selection",
+  "title": "Enter must choose the suggestion that is highlighted after the search is refined",
+  "library": "autoComplete.js",
+  "verdict": "VERIFIED_PASS",
+  "passedOn": 2,
+  "models": [
+    "nemotron-3-super-120b-a12b",
+    "Nemotron-3-Ultra-550b-a55b"
+  ],
+  "failures": [
+    "Invalid proposal schema: edits: Invalid input: expected array, received undefined",
+    null
+  ],
+  "costUsd": 0.0619,
+  "seconds": 152,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/47265689195"
+}

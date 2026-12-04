@@ -1,0 +1,34 @@
+{
+  "root_cause": "Multiple keydown event listeners for navigation are added without removing previous ones, causing the Enter key to trigger clicks on multiple list items with potentially stale focus indices. Additionally, the navigation function's cleanup references the wrong function due to variable shadowing, preventing proper listener removal.",
+  "repair_strategy": "Ensure only one navigation keydown listener is active at a time by storing the handler on the autoComplete instance and removing the previous handler before adding a new one. Fix the navigation function to correctly reference its own handler for removal.",
+  "edits": [
+    {
+      "path": "src/autoComplete.js",
+      "sha256": "0d0d446adae1a014da3d8ab13ee99cb73e0094218b8a48458756f2145b850fea",
+      "before": "  // Run autoComplete processes\n  start(input, query) {\n    // - Match query with existing value\n    // Returns matching results list\n    const results = this.data.results\n      ? this.data.results(listMatchingResults(this, query))\n      : listMatchingResults(this, query);",
+      "after": "  // Run autoComplete processes\n  start(input, query) {\n    // Remove previous navigation handler if exists\n    if (this._navigateHandler) {\n      this.inputField.removeEventListener(\"keydown\", this._navigateHandler);\n    }\n    // - Match query with existing value\n    // Returns matching results list\n    const results = this.data.results\n      ? this.data.results(listMatchingResults(this, query))\n      : listMatchingResults(this, query);"
+    },
+    {
+      "path": "src/autoComplete.js",
+      "sha256": "0d0d446adae1a014da3d8ab13ee99cb73e0094218b8a48458756f2145b850fea",
+      "before": "    // - Initialize navigation\n    navigate(this, dataFeedback);",
+      "after": "    // - Initialize navigation\n    this._navigateHandler = navigate(this, dataFeedback);"
+    },
+    {
+      "path": "src/controllers/navigationController.js",
+      "sha256": "cb38337c041e8e0543c4f7b31666374956d6dc85011604e12ff127c9bf67ddde",
+      "before": "  /**\n   * List Navigation Function\n   *\n   * @param {Object} event - The `keydown` event Object\n   *\n   */\n  const navigation = (event) => {\n    let list = document.getElementById(config.resultsList.idName);\n\n    if (!list) return config.inputField.removeEventListener(\"keydown\", navigate);\n\n    list = list.getElementsByTagName(config.resultItem.element);\n\n    if (event.keyCode === 27) {\n      // If the ESC key is pressed\n      // Clear Input value\n      config.inputField.value = \"\";\n      // Closes open lists\n      closeAllLists(config);\n    } else if (event.keyCode === 40 || event.keyCode === 9) {\n      // Update list items state\n      update(event, list, true, config);\n    } else if (event.keyCode === 38 || event.keyCode === 9) {\n      // Update list items state\n      update(event, list, false, config);\n    } else if (event.keyCode === 13) {\n      // If the ENTER key is pressed\n      // prevent the form from its default behaviour \"being submitted\"\n      event.preventDefault();\n      if (currentFocus > -1) {\n        // and simulate a click on the selected \"active\" item\n        if (list) list[currentFocus].click();\n      }\n    }\n  };\n\n  const navigate = config.resultsList.navigation || navigation;\n  /**\n   * @listens {keydown} Listens to all `keydown` events on the input field\n   **/\n  config.inputField.addEventListener(\"keydown\", navigate);",
+      "after": "  let handler;\n  /**\n   * List Navigation Function\n   *\n   * @param {Object} event - The `keydown` event Object\n   *\n   */\n  const navigation = (event) => {\n    let list = document.getElementById(config.resultsList.idName);\n\n    if (!list) return config.inputField.removeEventListener(\"keydown\", handler);\n\n    list = list.getElementsByTagName(config.resultItem.element);\n\n    if (event.keyCode === 27) {\n      // If the ESC key is pressed\n      // Clear Input value\n      config.inputField.value = \"\";\n      // Closes open lists\n      closeAllLists(config);\n    } else if (event.keyCode === 40 || event.keyCode === 9) {\n      // Update list items state\n      update(event, list, true, config);\n    } else if (event.keyCode === 38 || event.keyCode === 9) {\n      // Update list items state\n      update(event, list, false, config);\n    } else if (event.keyCode === 13) {\n      // If the ENTER key is pressed\n      // prevent the form from its default behaviour \"being submitted\"\n      event.preventDefault();\n      if (currentFocus > -1) {\n        // and simulate a click on the selected \"active\" item\n        if (list) list[currentFocus].click();\n      }\n    }\n  };\n\n  handler = config.resultsList.navigation || navigation;\n  /**\n   * @listens {keydown} Listens to all `keydown` events on the input field\n   **/\n  config.inputField.addEventListener(\"keydown\", handler);\n  return handler;"
+    }
+  ],
+  "expected_accessibility_effect": "Keyboard navigation in the combobox will correctly select the highlighted suggestion when Enter is pressed, ensuring that the aria-activedescendant and aria-selected attributes reflect the user's choice and the form value updates accordingly.",
+  "functional_risks": [
+    "If the handler removal fails due to timing, a stale listener could still fire, but the risk is low because the handler is removed before a new one is added.",
+    "The change to navigationController.js alters the closure variable for listener removal; if any other code depends on the previous (incorrect) behavior, it could break, but no such dependencies exist in the codebase."
+  ],
+  "verification_requirements": [
+    "Run the provided journey: type 'b', press ArrowDown twice, type 'l', press ArrowDown, press Enter. Verify that the form data for 'fruit' becomes 'Blackberry'.",
+    "Verify that only one keydown listener is attached to the input field at any time by inspecting event listeners in developer tools.",
+    "Verify that pressing Escape closes the list and removes the keydown listener."
+  ]
+}
