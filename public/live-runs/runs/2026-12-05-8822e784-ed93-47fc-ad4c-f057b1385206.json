@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-05",
+  "at": "2026-12-05T12:00:09.575Z",
+  "run": "8822e784-ed93-47fc-ad4c-f057b1385206",
+  "kind": "real",
+  "case": "awesomplete-tab-to-next-field",
+  "title": "One Tab press must move from an autocomplete field with open suggestions to the next form field",
+  "library": "awesomplete",
+  "verdict": "VERIFIED_PASS",
+  "passedOn": 1,
+  "models": [
+    "nemotron-3-super-120b-a12b"
+  ],
+  "failures": [
+    null
+  ],
+  "costUsd": 0.0063,
+  "seconds": 27,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/47517209037"
+}

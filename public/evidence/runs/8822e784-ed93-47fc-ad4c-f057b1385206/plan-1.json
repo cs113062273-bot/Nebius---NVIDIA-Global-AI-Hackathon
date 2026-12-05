@@ -1,0 +1,23 @@
+{
+  "root_cause": "The autocomplete options are focusable (tabindex='0'), causing the Tab key to move focus into the list instead of skipping to the next form field when suggestions are shown.",
+  "repair_strategy": "Remove the options from the tab order by changing their tabindex from '0' to '-1', preserving accessibility via aria-activedescendant while allowing Tab to navigate to the next field.",
+  "edits": [
+    {
+      "path": "awesomplete.js",
+      "sha256": "b60dd8ec51ae96e979d58de3e9681449056b74a3d44031eb1121f325bc2e3af6",
+      "before": "_.ITEM = function (text, input, item_id) {\n\tvar html = input.trim() === \"\" ? text : text.replace(RegExp($.regExpEscape(input.trim()), \"gi\"), \"<mark>$&</mark>\");\n\treturn $.create(\"li\", {\n\t\tinnerHTML: html,\n\t\t\"role\": \"option\",\n\t\t\"aria-selected\": \"false\",\n\t\t\"tabindex\": '0', // for the Talkback screen reader\n\t\t\"id\": \"awesomplete_list_\" + this.count + \"_item_\" + item_id\n\t});\n};",
+      "after": "_.ITEM = function (text, input, item_id) {\n\tvar html = input.trim() === \"\" ? text : text.replace(RegExp($.regExpEscape(input.trim()), \"gi\"), \"<mark>$&</mark>\");\n\treturn $.create(\"li\", {\n\t\tinnerHTML: html,\n\t\t\"role\": \"option\",\n\t\t\"aria-selected\": \"false\",\n\t\t\"tabindex\": '-1', // for the Talkback screen reader\n\t\t\"id\": \"awesomplete_list_\" + this.count + \"_item_\" + item_id\n\t});\n};"
+    }
+  ],
+  "expected_accessibility_effect": "When the autocompletion list is visible, pressing Tab will move focus from the city input to the dietary requirements input, restoring logical tab order.",
+  "functional_risks": [
+    "Talkback or other screen readers that relied on tabindex=0 for option focus may need to rely on aria-activedescendant; however options remain accessible via screen reader announcement of the active option.",
+    "Ensure that custom styles or scripts that assumed tabindex=0 on options continue to function."
+  ],
+  "verification_requirements": [
+    "Verify that after typing in the city field and seeing suggestions, a single Tab press moves focus to the dietary requirements field.",
+    "Confirm that arrow key navigation still moves the highlighted option and that Enter selects the highlighted option.",
+    "Check that selecting an option via mouse or Enter still updates the input and closes the list.",
+    "Ensure screen readers still announce the available options and the selected option when navigating with arrow keys."
+  ]
+}
