@@ -1,0 +1,21 @@
+{
+  "root_cause": "The dropdown's keydown handler unconditionally stops propagation for the Escape key, preventing the modal from receiving the Escape event to close when the dropdown is not open.",
+  "repair_strategy": "Modify the dropdown's dataApiKeydownHandler to conditionally stopPropagation for Escape only when the dropdown menu is shown, allowing Escape to bubble up to the modal when the dropdown is closed.",
+  "edits": [
+    {
+      "path": "js/src/dropdown.js",
+      "sha256": "db8d2f4faa0a928bd1599a71441f38ca61ac3fcb69f4631bcdc74dc9edd5aa18",
+      "before": "    event.preventDefault()\n    event.stopPropagation()\n",
+      "after": "    event.preventDefault()\n    let stopPropagation = true\n    if (event.key === ESCAPE_KEY) {\n      const toggle = this.matches(SELECTOR_DATA_TOGGLE) ? this : SelectorEngine.prev(this, SELECTOR_DATA_TOGGLE)[0]\n      const dropdown = Data.get(toggle, DATA_KEY)\n      if (dropdown && !dropdown._menu.classList.contains(CLASS_NAME_SHOW)) {\n        stopPropagation = false\n      }\n    }\n    if (stopPropagation) {\n      event.stopPropagation()\n    }\n"
+    }
+  ],
+  "expected_accessibility_effect": "Escape key will now close the share modal when focus is on the Access button and the dropdown is not exposed, providing expected keyboard dismissal behavior.",
+  "functional_risks": [
+    "Potential side‑effects on other components that rely on Escape being blocked, but the change only affects Escape when the dropdown menu is closed, preserving existing behavior when the menu is open."
+  ],
+  "verification_requirements": [
+    "Pressing Escape on the access-toggle button when the dropdown is closed must hide the modal (button becomes invisible).",
+    "Pressing Escape when the dropdown menu is open must close only the menu (button remains visible).",
+    "ArrowUp, ArrowDown, Space, and Enter interactions within the dropdown must continue to work as before."
+  ]
+}

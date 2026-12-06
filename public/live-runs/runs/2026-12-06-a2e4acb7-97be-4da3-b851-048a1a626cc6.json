@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-06",
+  "at": "2026-12-06T11:58:15.682Z",
+  "run": "a2e4acb7-97be-4da3-b851-048a1a626cc6",
+  "kind": "real",
+  "case": "bootstrap-dropdown-escape-in-modal",
+  "title": "Escape on a closed dropdown toggle inside a modal must close the modal",
+  "library": "Bootstrap 5.0 (dropdown, modal)",
+  "verdict": "VERIFIED_PASS",
+  "passedOn": 2,
+  "models": [
+    "nemotron-3-super-120b-a12b",
+    "Nemotron-3-Ultra-550b-a55b"
+  ],
+  "failures": [
+    "Keyboard candidate: failed · Step 4 · #access-toggle: expected false, observed true",
+    null
+  ],
+  "costUsd": 0.0574,
+  "seconds": 66,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/47646474867"
+}

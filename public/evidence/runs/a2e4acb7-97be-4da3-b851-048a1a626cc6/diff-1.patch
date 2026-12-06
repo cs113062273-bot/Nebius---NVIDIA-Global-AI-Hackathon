@@ -1,0 +1,23 @@
+diff --git a/js/src/dropdown.js b/js/src/dropdown.js
+index 97bf6e1..62c2659 100644
+--- a/js/src/dropdown.js
++++ b/js/src/dropdown.js
+@@ -464,7 +464,17 @@ class Dropdown extends BaseComponent {
+     }
+ 
+     event.preventDefault()
+-    event.stopPropagation()
++    let stopPropagation = true
++    if (event.key === ESCAPE_KEY) {
++      const toggle = this.matches(SELECTOR_DATA_TOGGLE) ? this : SelectorEngine.prev(this, SELECTOR_DATA_TOGGLE)[0]
++      const dropdown = Data.get(toggle, DATA_KEY)
++      if (dropdown && !dropdown._menu.classList.contains(CLASS_NAME_SHOW)) {
++        stopPropagation = false
++      }
++    }
++    if (stopPropagation) {
++      event.stopPropagation()
++    }
+ 
+     if (isDisabled(this)) {
+       return
