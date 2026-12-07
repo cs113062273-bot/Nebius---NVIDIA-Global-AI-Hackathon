@@ -1,0 +1,43 @@
+{
+  "root_cause": "The modal's _enforceFocus() method traps all focus attempts leaving the modal by forcing focus back to the modal element itself. This prevents natural Tab/Shift+Tab wrapping between the first and last focusable elements inside the modal dialog.",
+  "repair_strategy": "Add a _getFocusableElements() helper to collect focusable children. Enhance _enforceFocus() to also listen for keydown Tab/Shift+Tab on the modal and wrap focus between first/last focusable elements. Clean up the keydown listener in _hideModal() and dispose(). Add isDisabled to imports for focusable filtering.",
+  "edits": [
+    {
+      "path": "js/src/modal.js",
+      "sha256": "af810eae7fa73e5cb3f1e21175173eb0cee6a70c544a5fe8c70af93c9721a283",
+      "before": "import {\n  defineJQueryPlugin,\n  getElementFromSelector,\n  isRTL,\n  isVisible,\n  reflow,\n  typeCheckConfig\n} from './util/index'",
+      "after": "import {\n  defineJQueryPlugin,\n  getElementFromSelector,\n  isRTL,\n  isVisible,\n  reflow,\n  typeCheckConfig,\n  isDisabled\n} from './util/index'"
+    },
+    {
+      "path": "js/src/modal.js",
+      "sha256": "af810eae7fa73e5cb3f1e21175173eb0cee6a70c544a5fe8c70af93c9721a283",
+      "before": "  _isAnimated() {\n    return this._element.classList.contains(CLASS_NAME_FADE)\n  }\n\n  _enforceFocus() {\n    EventHandler.off(document, EVENT_FOCUSIN) // guard against infinite focus loop\n    EventHandler.on(document, EVENT_FOCUSIN, event => {\n      if (document !== event.target &&\n          this._element !== event.target &&\n          !this._element.contains(event.target)) {\n        this._element.focus()\n      }\n    })\n  }",
+      "after": "  _isAnimated() {\n    return this._element.classList.contains(CLASS_NAME_FADE)\n  }\n\n  _getFocusableElements() {\n    const SELECTOR_FOCUSABLE = [\n      'a[href]',\n      'area[href]',\n      'input:not([disabled])',\n      'select:not([disabled])',\n      'textarea:not([disabled])',\n      'button:not([disabled])',\n      'iframe',\n      'object',\n      'embed',\n      '[tabindex]:not([tabindex=\"-1\"])',\n      '[contenteditable]'\n    ].join(',');\n    const els = SelectorEngine.find(SELECTOR_FOCUSABLE, this._element);\n    return els.filter(el => !isDisabled(el) && el.getAttribute('tabindex') !== '-1');\n  }\n\n  _enforceFocus() {\n    EventHandler.off(document, EVENT_FOCUSIN) // guard against infinite focus loop\n    EventHandler.on(document, EVENT_FOCUSIN, event => {\n      if (document !== event.target &&\n          this._element !== event.target &&\n          !this._element.contains(event.target)) {\n        this._element.focus()\n      }\n    })\n\n    EventHandler.on(this._element, 'keydown.tabwrap.bs.modal', event => {\n      if (event.key !== 'Tab') return\n      const focusable = this._getFocusableElements()\n      if (focusable.length === 0) return\n      const first = focusable[0]\n      const last = focusable[focusable.length - 1]\n      if (event.shiftKey) {\n        if (event.target === first) {\n          event.preventDefault()\n          last.focus()\n        }\n      } else {\n        if (event.target === last) {\n          event.preventDefault()\n          first.focus()\n        }\n      }\n    })\n  }"
+    },
+    {
+      "path": "js/src/modal.js",
+      "sha256": "af810eae7fa73e5cb3f1e21175173eb0cee6a70c544a5fe8c70af93c9721a283",
+      "before": "  _hideModal() {\n    this._element.style.display = 'none'\n    this._element.setAttribute('aria-hidden', true)\n    this._element.removeAttribute('aria-modal')\n    this._element.removeAttribute('role')\n    this._isTransitioning = false\n    this._backdrop.hide(() => {\n      document.body.classList.remove(CLASS_NAME_OPEN)\n      this._resetAdjustments()\n      this._scrollBar.reset()\n      EventHandler.trigger(this._element, EVENT_HIDDEN)\n    })\n  }",
+      "after": "  _hideModal() {\n    this._element.style.display = 'none'\n    this._element.setAttribute('aria-hidden', true)\n    this._element.removeAttribute('aria-modal')\n    this._element.removeAttribute('role')\n    this._isTransitioning = false\n    EventHandler.off(this._element, 'keydown.tabwrap.bs.modal')\n    this._backdrop.hide(() => {\n      document.body.classList.remove(CLASS_NAME_OPEN)\n      this._resetAdjustments()\n      this._scrollBar.reset()\n      EventHandler.trigger(this._element, EVENT_HIDDEN)\n    })\n  }"
+    },
+    {
+      "path": "js/src/modal.js",
+      "sha256": "af810eae7fa73e5cb3f1e21175173eb0cee6a70c544a5fe8c70af93c9721a283",
+      "before": "  dispose() {\n    [window, this._dialog]\n      .forEach(htmlElement => EventHandler.off(htmlElement, EVENT_KEY))\n\n    this._backdrop.dispose()\n    super.dispose()\n\n    /**\n     * `document` has 2 events `EVENT_FOCUSIN` and `EVENT_CLICK_DATA_API`\n     * Do not move `document` in `htmlElements` array\n     * It will remove `EVENT_CLICK_DATA_API` event that should remain\n     */\n    EventHandler.off(document, EVENT_FOCUSIN)\n  }",
+      "after": "  dispose() {\n    [window, this._dialog]\n      .forEach(htmlElement => EventHandler.off(htmlElement, EVENT_KEY))\n\n    EventHandler.off(this._element, 'keydown.tabwrap.bs.modal')\n\n    this._backdrop.dispose()\n    super.dispose()\n\n    /**\n     * `document` has 2 events `EVENT_FOCUSIN` and `EVENT_CLICK_DATA_API`\n     * Do not move `document` in `htmlElements` array\n     * It will remove `EVENT_CLICK_DATA_API` event that should remain\n     */\n    EventHandler.off(document, EVENT_FOCUSIN)\n  }"
+    }
+  ],
+  "expected_accessibility_effect": "Shift+Tab from the close button will now move focus to the Delete button (last focusable), allowing reverse tab navigation to cycle within the modal. Tab from the Delete button will wrap to the close button (first focusable).",
+  "functional_risks": [
+    "Possible interference with custom keydown handlers in modal content",
+    "Incorrect focusable element selection if modal contains non-standard controls",
+    "Potential focus loss if the modal is programmatically modified after shown"
+  ],
+  "verification_requirements": [
+    "Tab and Shift+Tab cycle correctly through all focusable elements in the modal",
+    "Escape key still closes the modal",
+    "Clicking outside the modal still dismisses it (if backdrop:true)",
+    "Modal returns focus to the triggering element on hide",
+    "No duplicate listeners are left after multiple show/hide cycles"
+  ]
+}

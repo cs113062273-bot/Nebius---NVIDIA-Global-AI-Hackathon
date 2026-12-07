@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-07",
+  "at": "2026-12-07T13:32:02.037Z",
+  "run": "5fac01d1-82ed-478f-a71a-e2adf5fe1203",
+  "kind": "real",
+  "case": "bootstrap-modal-shift-tab-wrap",
+  "title": "Shift+Tab from the first control in a modal must wrap to the modal's last control",
+  "library": "Bootstrap 5.0 (modal)",
+  "verdict": "VERIFIED_FAIL",
+  "passedOn": null,
+  "models": [
+    "nemotron-3-super-120b-a12b",
+    "Nemotron-3-Ultra-550b-a55b",
+    "Nemotron-3-Ultra-550b-a55b"
+  ],
+  "failures": [
+    "Edit 2 (js/src/modal.js): before matches no contiguous region: every line exists in the file, but not in this order or with this spacing. Best alignment: before lines 3-14 match file lines 260-271. The real file lines are in actual_source_r",
+    "Edit 2 (js/src/modal.js): before matches no contiguous region: every line exists in the file, but not in this order or with this spacing. Best alignment: before lines 3-14 match file lines 260-271. The real file lines are in actual_source_r",
+    "Edit 2 (js/src/modal.js): before matches no contiguous region: every line exists in the file, but not in this order or with this spacing. Best alignment: before lines 3-14 match file lines 260-271. The real file lines are in actual_source_r"
+  ],
+  "costUsd": 0.0763,
+  "seconds": 99,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/47831172020"
+}
