@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-08",
+  "at": "2026-12-08T14:29:37.220Z",
+  "run": "afa5dbee-2a5e-41d1-b4c3-7955affcb967",
+  "kind": "real",
+  "case": "bootstrap-offcanvas-scroll-focus-release",
+  "title": "A non-modal offcanvas panel that allows page scrolling must not trap keyboard focus",
+  "library": "Bootstrap 5.0 (offcanvas)",
+  "verdict": "VERIFIED_PASS",
+  "passedOn": 1,
+  "models": [
+    "nemotron-3-super-120b-a12b"
+  ],
+  "failures": [
+    null
+  ],
+  "costUsd": 0.0078,
+  "seconds": 24,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/48081825523"
+}
