@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-09",
+  "at": "2026-12-09T16:48:32.947Z",
+  "run": "cd162a06-c0b9-40da-b6fd-796a5d0436df",
+  "kind": "real",
+  "case": "bootstrap-dropdown-escape-focus",
+  "title": "Escape must close the dropdown menu and return focus to its toggle button",
+  "library": "Bootstrap 5.1 (dropdown)",
+  "verdict": "VERIFIED_PASS",
+  "passedOn": 1,
+  "models": [
+    "nemotron-3-super-120b-a12b"
+  ],
+  "failures": [
+    null
+  ],
+  "costUsd": 0.0076,
+  "seconds": 22,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/48353510295"
+}

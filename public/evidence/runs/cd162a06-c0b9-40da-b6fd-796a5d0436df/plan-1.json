@@ -1,0 +1,23 @@
+{
+  "root_cause": "The Escape key handler in the dropdown component hides the menu but does not restore focus to the toggle button, leaving focus trapped in the menu or on the page body.",
+  "repair_strategy": "After hiding the dropdown in the Escape keydown handler, explicitly move focus back to the toggle button using the already-resolved getToggleButton reference.",
+  "edits": [
+    {
+      "path": "js/src/dropdown.js",
+      "sha256": "fc69a61b69ae1fa2c2bb923fdc393dd2742925e8af996376df5f98e38f8d810e",
+      "before": "    if (isEscapeEvent) {\n      instance.hide()\n      return\n    ",
+      "after": "    if (isEscapeEvent) {\n      instance.hide()\n      getToggleButton.focus()\n      return\n    "
+    }
+  ],
+  "expected_accessibility_effect": "Pressing Escape will close the invoice actions menu and return focus to the 'Invoice actions' toggle button, meeting keyboard accessibility requirements for modal-like menus.",
+  "functional_risks": [
+    "If the toggle button were somehow disabled or not focusable, focus would not move (but the button is a normal button).",
+    "Other close mechanisms (click outside, tabbing out) remain unchanged and do not move focus, which is acceptable."
+  ],
+  "verification_requirements": [
+    "After opening the menu with ArrowDown, pressing Escape results in aria-expanded='false' and focus returning to #actions-toggle.",
+    "Menu navigation with ArrowDown/Enter and item clicks still function correctly.",
+    "Clicking outside the menu still closes it without altering focus behavior.",
+    "Escape when the menu is already closed does not cause unexpected focus changes."
+  ]
+}
