@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-10",
+  "at": "2026-12-10T18:15:47.685Z",
+  "run": "dd0967bb-d6a0-47c2-9418-93fe1f7576dc",
+  "kind": "real",
+  "case": "bootstrap-offcanvas-backdrop-focus-trap",
+  "title": "An offcanvas panel opened with a backdrop must keep keyboard focus inside the panel",
+  "library": "Bootstrap 5.2 (offcanvas)",
+  "verdict": "VERIFIED_PASS",
+  "passedOn": 1,
+  "models": [
+    "nemotron-3-super-120b-a12b"
+  ],
+  "failures": [
+    null
+  ],
+  "costUsd": 0.0078,
+  "seconds": 32,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/48613851822"
+}

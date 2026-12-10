@@ -1,0 +1,22 @@
+{
+  "root_cause": "The offcanvas component disables its focus trap when the scroll configuration is true (as set by data-bs-scroll=\"true\"), allowing focus to leave the modal when tabbing.",
+  "repair_strategy": "Activate the focus trap unconditionally when showing the offcanvas, keeping the scroll‑dependent logic only for hiding the browser scrollbar.",
+  "edits": [
+    {
+      "path": "js/src/offcanvas.js",
+      "sha256": "8008243ad710528ccfdcada0687a6c260bd75c80964dcae1fa020fc9aa2e4f1d",
+      "before": "    const completeCallBack = () => {\n      if (!this._config.scroll) {\n        this._focustrap.activate()\n      }\n\n      this._element.classList.add(CLASS_NAME_SHOW)\n      this._element.classList.remove(CLASS_NAME_SHOWING)\n      EventHandler.trigger(this._element, EVENT_SHOWN, { relatedTarget })\n    }",
+      "after": "    const completeCallBack = () => {\n      this._focustrap.activate()\n\n      this._element.classList.add(CLASS_NAME_SHOW)\n      this._element.classList.remove(CLASS_NAME_SHOWING)\n      EventHandler.trigger(this._element, EVENT_SHOWN, { relatedTarget })\n    }"
+    }
+  ],
+  "expected_accessibility_effect": "Keyboard focus remains trapped inside the offcanvas panel when navigating with Tab, preventing accidental focus on underlying page elements.",
+  "functional_risks": [
+    "If the offcanvas is intentionally used as a non‑modal pane, forcing a focus trap could interfere with expected behavior.",
+    "Custom implementations that rely on focus escaping when scroll is true may need adjustment."
+  ],
+  "verification_requirements": [
+    "After opening the help panel with Enter, pressing Tab moves focus to the close button and subsequent Tab presses cycle within the panel.",
+    "Pressing Escape still closes the panel.",
+    "Body scrolling behavior when data-bs-scroll=\"true\" remains unchanged (scrollbar hiding logic is preserved)."
+  ]
+}
