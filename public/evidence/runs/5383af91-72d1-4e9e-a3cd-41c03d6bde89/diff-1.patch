@@ -1,0 +1,12 @@
+diff --git a/js/src/tab.js b/js/src/tab.js
+index 1d6d68d..e017dfc 100644
+--- a/js/src/tab.js
++++ b/js/src/tab.js
+@@ -117,6 +117,7 @@ class Tab extends BaseComponent {
+       element.removeAttribute('tabindex')
+       element.setAttribute('aria-selected', true)
+       this._toggleDropDown(element, true)
++      element.focus()
+       EventHandler.trigger(element, EVENT_SHOWN, {
+         relatedTarget: relatedElem
+       })

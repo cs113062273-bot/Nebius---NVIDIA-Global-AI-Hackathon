@@ -1,0 +1,23 @@
+{
+  "root_cause": "Arrow key navigation does not move focus to the newly selected tab because the _activate method activates the tab but does not focus it after updating ARIA attributes.",
+  "repair_strategy": "Add element.focus() in the complete callback of the _activate method for tabs, ensuring the newly activated tab receives keyboard focus.",
+  "edits": [
+    {
+      "path": "js/src/tab.js",
+      "sha256": "69ca6e1d090610fe209a5b54a151e20b738214aabf1464807c85c17c0e29848c",
+      "before": "    const complete = () => {\n      if (element.getAttribute('role') !== 'tab') {\n        element.classList.add(CLASS_NAME_SHOW)\n        return\n      }\n\n      element.removeAttribute('tabindex')\n      element.setAttribute('aria-selected', true)\n      this._toggleDropDown(element, true)\n      EventHandler.trigger(element, EVENT_SHOWN, {\n        relatedTarget: relatedElem\n      })\n    }",
+      "after": "    const complete = () => {\n      if (element.getAttribute('role') !== 'tab') {\n        element.classList.add(CLASS_NAME_SHOW)\n        return\n      }\n\n      element.removeAttribute('tabindex')\n      element.setAttribute('aria-selected', true)\n      this._toggleDropDown(element, true)\n      element.focus()\n      EventHandler.trigger(element, EVENT_SHOWN, {\n        relatedTarget: relatedElem\n      })\n    }"
+    }
+  ],
+  "expected_accessibility_effect": "Pressing ArrowRight or ArrowLeft will move focus to the next or previous tab, making the tab selection keyboard operable as required by WCAG 2.1.1 and 2.4.3.",
+  "functional_risks": [
+    "Calling focus() could cause unexpected scroll if the tab is not visually visible, but tabs are typically within the viewport.",
+    "If a tab is programmatically activated without user interaction, focus will still move, which aligns with expected behavior."
+  ],
+  "verification_requirements": [
+    "After ArrowRight from the first tab, the second tab receives focus and aria-selected=true.",
+    "After ArrowLeft from the second tab, the first tab receives focus and aria-selected=true.",
+    "Mouse clicks on tabs continue to work and do not lose focus unexpectedly.",
+    "Tab panel visibility updates correctly when tabs are changed via keyboard."
+  ]
+}

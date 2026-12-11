@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-11",
+  "at": "2026-12-11T19:38:09.744Z",
+  "run": "5383af91-72d1-4e9e-a3cd-41c03d6bde89",
+  "kind": "real",
+  "case": "bootstrap-tabs-arrow-focus",
+  "title": "Arrow keys in a tab list must move keyboard focus to the newly selected tab",
+  "library": "Bootstrap 5.2 (tab)",
+  "verdict": "VERIFIED_PASS",
+  "passedOn": 1,
+  "models": [
+    "nemotron-3-super-120b-a12b"
+  ],
+  "failures": [
+    null
+  ],
+  "costUsd": 0.0083,
+  "seconds": 30,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/48860105868"
+}
