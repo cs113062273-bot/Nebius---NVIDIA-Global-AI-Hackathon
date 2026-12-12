@@ -1,0 +1,25 @@
+{
+  "root_cause": "The _keydown method in tab.js does not skip disabled tabs when computing the next active element, causing ArrowRight to attempt focus on a disabled Notifications tab which cannot receive focus, leaving focus unchanged and not activating the intended next enabled tab.",
+  "repair_strategy": "Modify the _keydown method to iterate over candidate next elements using getNextActiveElement until an enabled (non-disabled) tab is found, utilizing the existing isDisabled utility.",
+  "edits": [
+    {
+      "path": "js/src/tab.js",
+      "sha256": "7ad4e9f0424d0d4b95bcf399a1639e44cfec200c874382dc7a8b34016a74228f",
+      "before": "  _keydown(event) {\n    if (!([ARROW_LEFT_KEY, ARROW_RIGHT_KEY, ARROW_UP_KEY, ARROW_DOWN_KEY].includes(event.key))) {\n      return\n    }\n\n    event.stopPropagation()// stopPropagation/preventDefault both added to support up/down keys without scrolling the page\n    event.preventDefault()\n    const isNext = [ARROW_RIGHT_KEY, ARROW_DOWN_KEY].includes(event.key)\n    const nextActiveElement = getNextActiveElement(this._getChildren(), event.target, isNext, true)\n    Tab.getOrCreateInstance(nextActiveElement).show()\n  }",
+      "after": "  _keydown(event) {\n    if (!([ARROW_LEFT_KEY, ARROW_RIGHT_KEY, ARROW_UP_KEY, ARROW_DOWN_KEY].includes(event.key))) {\n      return\n    }\n\n    event.stopPropagation()// stopPropagation/preventDefault both added to support up/down keys without scrolling the page\n    event.preventDefault()\n    const isNext = [ARROW_RIGHT_KEY, ARROW_DOWN_KEY].includes(event.key)\n    let nextActiveElement = getNextActiveElement(this._getChildren(), event.target, isNext, true)\n    // Skip disabled tab elements\n    while (isDisabled(nextActiveElement)) {\n      nextActiveElement = getNextActiveElement(this._getChildren(), nextActiveElement, isNext, true)\n    }\n    Tab.getOrCreateInstance(nextActiveElement).show()\n  }"
+    }
+  ],
+  "expected_accessibility_effect": "ArrowRight will now move focus to the next enabled tab (Billing) and activate it, updating aria-selected and focus accordingly, allowing keyboard users to bypass disabled controls.",
+  "functional_risks": [
+    "Infinite loop if all tabs are disabled (unlikely in practice).",
+    "Change in behavior if any code relied on disabled tabs still receiving programmatic activation via arrow keys.",
+    "Ensure the loop does not exceed reasonable iterations; could be guarded by a max iteration count."
+  ],
+  "verification_requirements": [
+    "Press ArrowRight from the Account tab: focus should move to the Billing tab and its aria-selected should become true.",
+    "The Notifications tab should remain disabled and unfocused.",
+    "ArrowLeft should wrap correctly, skipping disabled tabs when moving backward.",
+    "Screen readers should announce the tab change when focus moves.",
+    "Associated tab panels should update visibility (show billing panel, hide notifications panel)."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-12",
+  "at": "2026-12-12T18:18:03.855Z",
+  "run": "6d0332ac-ba88-4643-b794-5e127bf893c0",
+  "kind": "real",
+  "case": "bootstrap-tabs-skip-disabled",
+  "title": "Arrow keys in a tab list must skip disabled tabs",
+  "library": "Bootstrap 5.2 alpha (tab)",
+  "verdict": "VERIFIED_PASS",
+  "passedOn": 1,
+  "models": [
+    "nemotron-3-super-120b-a12b"
+  ],
+  "failures": [
+    null
+  ],
+  "costUsd": 0.0104,
+  "seconds": 45,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/49008910081"
+}
