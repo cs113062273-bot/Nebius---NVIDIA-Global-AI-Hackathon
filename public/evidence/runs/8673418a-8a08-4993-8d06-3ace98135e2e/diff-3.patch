@@ -1,0 +1,15 @@
+diff --git a/index.js b/index.js
+index 6d88fbd..fd50906 100644
+--- a/index.js
++++ b/index.js
+@@ -780,7 +780,9 @@ const createFocusTrap = function (elements, userOptions) {
+       if (nextNode) {
+         tryFocus(nextNode);
+       } else {
+-        tryFocus(state.mostRecentlyFocusedNode || getInitialFocusNode());
++        const mruNode = state.mostRecentlyFocusedNode;
++        const fallbackNode = (mruNode && isNodeAttached(mruNode)) ? mruNode : getInitialFocusNode();
++        tryFocus(fallbackNode);
+       }
+     }
+ 

@@ -1,0 +1,23 @@
+{
+  "root_cause": "When a focused element inside the trap is removed from the DOM (e.g., by a click handler), the browser moves focus to the body. The focus trap's focusin handler attempts to restore focus but incorrectly tries to refocus the removed (detached) node because it still exists in the trap's internal tabbableNodes list. Since the node is detached, focusing it fails, leaving focus on the body.",
+  "repair_strategy": "In the focusin escape handler, before attempting to refocus the most recently focused node, verify that the node is still attached to the document. If it is detached, fall back to the initial focus node (the first tabbable node in the trap) instead.",
+  "edits": [
+    {
+      "path": "index.js",
+      "sha256": "17ff10072d68a0aabb1e15fdc42b3a1dee1774dc2ced6facc4753e9a5ae89f90",
+      "before": "      if (nextNode) {\n        tryFocus(nextNode);\n      } else {\n        tryFocus(state.mostRecentlyFocusedNode || getInitialFocusNode());\n      }",
+      "after": "      if (nextNode) {\n        tryFocus(nextNode);\n      } else {\n        const mruNode = state.mostRecentlyFocusedNode;\n        const fallbackNode = (mruNode && isNodeAttached(mruNode)) ? mruNode : getInitialFocusNode();\n        tryFocus(fallbackNode);\n      }"
+    }
+  ],
+  "expected_accessibility_effect": "After an item is removed from the basket dialog, keyboard focus remains trapped inside the dialog, allowing continued keyboard navigation within the dialog and satisfying the :focus-within assertion.",
+  "functional_risks": [
+    "If the most recently focused node is detached but the initial focus node is also not focusable (unlikely, as the trap requires at least one tabbable node), focus might not be restored. However, the trap's activation ensures at least one tabbable node exists.",
+    "The change only affects the escape recovery path and does not alter normal focus trapping behavior."
+  ],
+  "verification_requirements": [
+    "After removing an item via its remove button, focus should move to a remaining focusable element inside the basket (e.g., the close button or the next remove button).",
+    "The item count updates correctly.",
+    "The basket dialog remains visible and keyboard navigation wraps within the dialog.",
+    "Repeated removals keep focus trapped until the basket is closed."
+  ]
+}

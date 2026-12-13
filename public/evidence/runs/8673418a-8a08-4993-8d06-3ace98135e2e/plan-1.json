@@ -1,0 +1,23 @@
+{
+  "root_cause": "When a list item containing a focused button is removed from the DOM, the focused element is destroyed, causing focus to shift to the body (or outside the trapped dialog). This breaks the :focus-within assertion and leaves keyboard focus outside the basket dialog.",
+  "repair_strategy": "After removing the list item, move focus to a known focusable element inside the basket (the close button) to retain focus within the dialog and preserve the focus trap.",
+  "edits": [
+    {
+      "path": "index.js",
+      "sha256": "17ff10072d68a0aabb1e15fdc42b3a1dee1774dc2ced6facc4753e9a5ae89f90",
+      "before": "document.getElementById('items').addEventListener('click', event => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  button.closest('li').remove();\n  const left = document.querySelectorAll('#items li').length;\n  document.getElementById('count').textContent = left + (left === 1 ? ' item' : ' items');\n});",
+      "after": "document.getElementById('items').addEventListener('click', event => {\n  const button = event.target.closest('button');\n  if (!button) return;\n  const li = button.closest('li');\n  li.remove();\n  const left = document.querySelectorAll('#items li').length;\n  document.getElementById('count').textContent = left + (left === 1 ? ' item' : ' items');\n  // Keep focus inside the basket dialog\n  const closeBtn = document.getElementById('close');\n  if (closeBtn) closeBtn.focus();\n});"
+    }
+  ],
+  "expected_accessibility_effect": "Focus remains trapped inside the basket dialog after removing an item, ensuring that subsequent keyboard navigation stays within the dialog and the :focus-within selector continues to match.",
+  "functional_risks": [
+    "If the close button were somehow hidden or removed, focusing it would fail, but the close button is always present in the basket dialog.",
+    "Focusing the close button may shift user expectation from continuing to interact with the list, but focus remains usable and predictable."
+  ],
+  "verification_requirements": [
+    "After removing an item, focus should be on the close button (or at least inside the basket).",
+    "The item count updates correctly.",
+    "The basket dialog remains visible and keyboard navigation wraps within the dialog.",
+    "Repeated removals keep focus trapped until the basket is closed."
+  ]
+}

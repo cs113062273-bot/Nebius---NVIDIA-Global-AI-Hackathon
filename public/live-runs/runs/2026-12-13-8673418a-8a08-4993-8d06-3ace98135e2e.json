@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-13",
+  "at": "2026-12-13T17:49:24.458Z",
+  "run": "8673418a-8a08-4993-8d06-3ace98135e2e",
+  "kind": "real",
+  "case": "focus-trap-removed-ancestor",
+  "title": "When a list row containing the focused button is removed inside a focus trap, focus must stay inside the trap",
+  "library": "focus-trap",
+  "verdict": "VERIFIED_FAIL",
+  "passedOn": null,
+  "models": [
+    "nemotron-3-super-120b-a12b",
+    "Nemotron-3-Ultra-550b-a55b",
+    "Nemotron-3-Ultra-550b-a55b"
+  ],
+  "failures": [
+    "Edit 1 (index.js): before does not occur in the file. 6 of its lines are not in the source. not in file: \"document.getElementById('items').addEventListener('click', event => {\"; closest is line 892: \"doc.addEventListener('click', checkClick",
+    "Edit 1 changes \"index.html\", the page that uses the component. It is read-only context: repair the component's own code in \"index.js\".",
+    "Keyboard candidate: failed · Step 4 · #basket:focus-within: expected true, observed \"Selector matches 0 elements\""
+  ],
+  "costUsd": 0.134,
+  "seconds": 108,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/49142580990"
+}
