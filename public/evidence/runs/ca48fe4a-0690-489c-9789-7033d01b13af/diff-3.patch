@@ -1,0 +1,21 @@
+diff --git a/index.js b/index.js
+index 0a2a74a..db970e7 100644
+--- a/index.js
++++ b/index.js
+@@ -430,7 +430,15 @@ const createFocusTrap = function (elements, userOptions) {
+     } else {
+       // escaped! pull it back in to where it just left
+       e.stopImmediatePropagation();
+-      tryFocus(state.mostRecentlyFocusedNode || getInitialFocusNode());
++      let focusNode = state.mostRecentlyFocusedNode;
++      // Check if the previously focused node is still inside any container (handles removed nodes)
++      if (focusNode && !state.containers.some(container => container.contains(focusNode))) {
++        focusNode = null;
++      }
++      if (!focusNode || !focusNode.focus) {
++        focusNode = getInitialFocusNode();
++      }
++      tryFocus(focusNode);
+     }
+   };
+ 

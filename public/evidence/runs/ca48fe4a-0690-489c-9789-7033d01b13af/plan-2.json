@@ -1,0 +1,22 @@
+{
+  "root_cause": "When a focused element inside the trap is removed (e.g., by its own event handler), focus may escape to outside the trap because the focusin handler relies on the previously focused node still being present. If that node is removed, the trap fails to restore focus to a valid node inside the trap.",
+  "repair_strategy": "Modify the focusin event handler to check if the previously focused node is still contained within the trap's containers. If not, reset it to null so that the fallback to the initial focus node is used.",
+  "edits": [
+    {
+      "path": "index.js",
+      "sha256": "5a4e96cb8f9bb206fe799f923488aab6f2f6d9fc4f1f9fc6023f04aa63ad9a0d",
+      "before": "  // In case focus escapes the trap for some strange reason, pull it back in.\n  const checkFocusIn = function (e) {\n    const target = getActualTarget(e);\n    const targetContained = findContainerIndex(target, e) >= 0;\n\n    // In Firefox when you Tab out of an iframe the Document is briefly focused.\n    if (targetContained || target instanceof Document) {\n      if (targetContained) {\n        state.mostRecentlyFocusedNode = target;\n      }\n    } else {\n      // escaped! pull it back in to where it just left\n      e.stopImmediatePropagation();\n      tryFocus(state.mostRecentlyFocusedNode || getInitialFocusNode());\n    }\n  };",
+      "after": "  // In case focus escapes the trap for some strange reason, pull it back in.\n  const checkFocusIn = function (e) {\n    const target = getActualTarget(e);\n    const targetContained = findContainerIndex(target, e) >= 0;\n\n    // In Firefox when you Tab out of an iframe the Document is briefly focused.\n    if (targetContained || target instanceof Document) {\n      if (targetContained) {\n        state.mostRecentlyFocusedNode = target;\n      }\n    } else {\n      // escaped! pull it back in to where it just left\n      e.stopImmediatePropagation();\n      let focusNode = state.mostRecentlyFocusedNode;\n      if (focusNode && findContainerIndex(focusNode, null) < 0) {\n        focusNode = null;\n      }\n      if (!focusNode || !focusNode.focus) {\n        focusNode = getInitialFocusNode();\n      }\n      tryFocus(focusNode);\n    }\n  };"
+    }
+  ],
+  "expected_accessibility_effect": "Keyboard focus will remain trapped inside the dialog even when elements are removed dynamically, ensuring that users navigating with the Tab key do not accidentally escape the dialog.",
+  "functional_risks": [
+    "The change might cause a minor performance impact if the focusin event fires frequently and the containers are large, but this is unlikely as the number of containers is typically small.",
+    "If the initial focus node is also removed, getInitialFocusNode may throw an error, but the trap should always have at least one focusable node when active, making this risk low."
+  ],
+  "verification_requirements": [
+    "Verify that after removing the focused element (via script or user action) the focus remains trapped.",
+    "Verify that the original functionality (trapping focus normally) still works.",
+    "Verify that the Escape key still closes the dialog and returns focus."
+  ]
+}

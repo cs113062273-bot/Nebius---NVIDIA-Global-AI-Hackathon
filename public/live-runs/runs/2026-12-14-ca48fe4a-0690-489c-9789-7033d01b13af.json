@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-14",
+  "at": "2026-12-14T19:21:58.861Z",
+  "run": "ca48fe4a-0690-489c-9789-7033d01b13af",
+  "kind": "real",
+  "case": "focus-trap-removed-focus",
+  "title": "When the focused control inside a focus trap removes itself, focus must stay inside the trap",
+  "library": "focus-trap",
+  "verdict": "VERIFIED_FAIL",
+  "passedOn": null,
+  "models": [
+    "nemotron-3-super-120b-a12b",
+    "Nemotron-3-Ultra-550b-a55b",
+    "Nemotron-3-Ultra-550b-a55b"
+  ],
+  "failures": [
+    "Keyboard candidate: failed · Step 4 · #results:focus-within: expected true, observed \"Selector matches 0 elements\"",
+    "Keyboard candidate: failed · Step 4 · #results:focus-within: expected true, observed \"Selector matches 0 elements\"",
+    "Keyboard candidate: failed · Step 4 · #results:focus-within: expected true, observed \"Selector matches 0 elements\""
+  ],
+  "costUsd": 0.0869,
+  "seconds": 102,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/49371131098"
+}

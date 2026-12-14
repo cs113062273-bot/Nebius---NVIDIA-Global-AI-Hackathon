@@ -1,0 +1,22 @@
+{
+  "root_cause": "When a focused element inside the trap is removed (e.g., the 'more' button clicked and removed), the focusin handler's `findContainerIndex` check incorrectly returns a valid container index because `state.containerGroups.tabbableNodes` still caches the removed element. This causes the trap to attempt focusing the detached element instead of falling back to `getInitialFocusNode()`, allowing focus to escape to the body.",
+  "repair_strategy": "In the `checkFocusIn` focusin handler, replace the stale `findContainerIndex` check with a direct `state.containers.some(container => container.contains(focusNode))` check. This uses the live container elements (which correctly return false for removed nodes) rather than the cached tabbableNodes array. If the previously focused node is no longer in any container, reset focusNode to null so the fallback to `getInitialFocusNode()` is used.",
+  "edits": [
+    {
+      "path": "index.js",
+      "sha256": "5a4e96cb8f9bb206fe799f923488aab6f2f6d9fc4f1f9fc6023f04aa63ad9a0d",
+      "before": "  // In case focus escapes the trap for some strange reason, pull it back in.\n  const checkFocusIn = function (e) {\n    const target = getActualTarget(e);\n    const targetContained = findContainerIndex(target, e) >= 0;\n\n    // In Firefox when you Tab out of an iframe the Document is briefly focused.\n    if (targetContained || target instanceof Document) {\n      if (targetContained) {\n        state.mostRecentlyFocusedNode = target;\n      }\n    } else {\n      // escaped! pull it back in to where it just left\n      e.stopImmediatePropagation();\n      tryFocus(state.mostRecentlyFocusedNode || getInitialFocusNode());\n    }\n  };",
+      "after": "  // In case focus escapes the trap for some strange reason, pull it back in.\n  const checkFocusIn = function (e) {\n    const target = getActualTarget(e);\n    const targetContained = findContainerIndex(target, e) >= 0;\n\n    // In Firefox when you Tab out of an iframe the Document is briefly focused.\n    if (targetContained || target instanceof Document) {\n      if (targetContained) {\n        state.mostRecentlyFocusedNode = target;\n      }\n    } else {\n      // escaped! pull it back in to where it just left\n      e.stopImmediatePropagation();\n      let focusNode = state.mostRecentlyFocusedNode;\n      // Check if the previously focused node is still inside any container (handles removed nodes)\n      if (focusNode && !state.containers.some(container => container.contains(focusNode))) {\n        focusNode = null;\n      }\n      if (!focusNode || !focusNode.focus) {\n        focusNode = getInitialFocusNode();\n      }\n      tryFocus(focusNode);\n    }\n  };"
+    }
+  ],
+  "expected_accessibility_effect": "Keyboard focus remains trapped inside the dialog even when the currently focused element is removed dynamically (e.g., by its own click handler). Users navigating with Tab/Shift+Tab will not accidentally escape the dialog, satisfying WCAG 2.1.1 and 2.4.3.",
+  "functional_risks": [
+    "Minimal performance impact: the `state.containers.some` check runs only when focus escapes, which is rare.",
+    "Shadow DOM edge case: if a container is a shadow host, `container.contains()` may not detect slotted elements. However, the existing `findContainerIndex` fallback for composedPath is preserved for the initial `targetContained` check, and this trap uses no shadow DOM in the test scenario."
+  ],
+  "verification_requirements": [
+    "Verify that after clicking the 'more' button (which removes itself), focus stays within #results and lands on the next tabbable element (close button).",
+    "Verify that normal Tab/Shift+Tab trapping still works when no elements are removed.",
+    "Verify that Escape key closes the dialog and returns focus to the opener."
+  ]
+}
