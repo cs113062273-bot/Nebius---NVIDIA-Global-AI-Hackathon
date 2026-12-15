@@ -1,0 +1,21 @@
+{
+  "root_cause": "The component incorrectly removes the maxlength attribute from the container element instead of the textarea, leaving the browser-enforced maxlength on the textarea and causing truncation of input beyond the limit.",
+  "repair_strategy": "Change the line that removes the hard limit to target the textarea element ($textarea) rather than the container ($module).",
+  "edits": [
+    {
+      "path": "src/govuk/components/character-count/character-count.js",
+      "sha256": "b17688138faafe0e8e1b3b435f890c52c8dc6ca9fbcbb8644f2e93a5125f7b90",
+      "before": "  // Remove hard limit if set\n  $module.removeAttribute('maxlength')",
+      "after": "  // Remove hard limit if set\n  $textarea.removeAttribute('maxlength')"
+    }
+  ],
+  "expected_accessibility_effect": "Users can type beyond the limit and receive accurate character count feedback (including negative remaining) via visible and screen-reader messages, satisfying WCAG 2.1.1 keyboard and 4.1.2 name/role/value requirements.",
+  "functional_risks": [
+    "Removing the maxlength attribute from the textarea may affect noscript fallback behavior, but the hard limit is intentionally lifted by the script to provide custom messaging; server-side validation should still enforce limits."
+  ],
+  "verification_requirements": [
+    "Typing a string longer than the limit should retain the full value in the textarea.",
+    "The visible character count should show a negative remaining count (e.g., 'You have 4 characters too many').",
+    "Screen‑reader live region should announce the same message when the value exceeds the limit."
+  ]
+}

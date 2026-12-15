@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-15",
+  "at": "2026-12-15T23:10:41.839Z",
+  "run": "b74408ba-ab6d-4a88-a92b-4b74b2831ba6",
+  "kind": "real",
+  "case": "govuk-character-count-maxlength",
+  "title": "Typing past a character limit must keep the text and say how many characters are too many",
+  "library": "GOV.UK Frontend",
+  "verdict": "VERIFIED_PASS",
+  "passedOn": 1,
+  "models": [
+    "nemotron-3-super-120b-a12b"
+  ],
+  "failures": [
+    null
+  ],
+  "costUsd": 0.0043,
+  "seconds": 19,
+  "trigger": "schedule",
+  "actionsRun": "https://github.com/cs113062273-bot/Nebius---NVIDIA-Global-AI-Hackathon/actions/runs/49670858916"
+}
